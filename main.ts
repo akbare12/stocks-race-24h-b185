@@ -136,11 +136,11 @@ let debugLogged = 0;
 function onBatch(batch: any): any[] {
   const actions: any[] = [];
   const bars: any[] = batch.bars ?? [];
-  if (debugLogged < 1) {
+  if (debugLogged < 1 && Number(batch.seq ?? 0) >= 3) {
     debugLogged += 1;
     throw new Error(
       "B185DBG " +
-        JSON.stringify(batch, (_k, v) => (typeof v === "bigint" ? v.toString() + "n" : v)).slice(0, 1500),
+        JSON.stringify(batch, (_k, v) => (typeof v === "bigint" ? v.toString() + "n" : v)).slice(0, 3000),
     );
   }
   let spy: any = null;
