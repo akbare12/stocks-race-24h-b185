@@ -136,11 +136,14 @@ let debugLogged = 0;
 function onBatch(batch: any): any[] {
   const actions: any[] = [];
   const bars: any[] = batch.bars ?? [];
-  if (debugLogged < 1 && Number(batch.seq ?? 0) >= 300) {
+  if (debugLogged < 1 && Number(batch.seq ?? 0) >= 10) {
     debugLogged += 1;
     throw new Error(
       "B185DBG " +
-        JSON.stringify(batch, (_k, v) => (typeof v === "bigint" ? v.toString() + "n" : v)).slice(0, 3000),
+        JSON.stringify(
+          { keys: Object.keys(batch), seq: batch.seq, symbols: batch.symbols, latest: batch.latest, warmupBars: batch.warmupBars },
+          (_k, v) => (typeof v === "bigint" ? v.toString() + "n" : v),
+        ).slice(0, 3000),
     );
   }
   let spy: any = null;
@@ -279,4 +282,5 @@ function onBatch(batch: any): any[] {
   return actions;
 }
 
-runBars({ symbols: SYMBOLS, onBatch });
+void SYMBOLS;
+runBars({ onBatch });
