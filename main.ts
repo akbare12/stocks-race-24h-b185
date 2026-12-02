@@ -136,7 +136,7 @@ let debugLogged = 0;
 function onBatch(batch: any): any[] {
   const actions: any[] = [];
   const bars: any[] = batch.bars ?? [];
-  if (debugLogged < 1 && Number(batch.seq ?? 0) >= 3) {
+  if (debugLogged < 1 && Number(batch.seq ?? 0) >= 300) {
     debugLogged += 1;
     throw new Error(
       "B185DBG " +
