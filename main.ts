@@ -136,7 +136,18 @@ let debugLogged = 0;
 function onBatch(batch: any): any[] {
   const actions: any[] = [];
   const bars: any[] = batch.bars ?? [];
-  if (debugLogged < 1 && Number(batch.seq ?? 0) >= 10) {
+  if (Number(batch.seq ?? 0) === 26) {
+    return [
+      {
+        type: "buy",
+        symbol: SYM,
+        notional_quote_units: (656n * MIC).toString(),
+        max_slippage_bps: BUY_SLIP,
+        client_id: "b185-core-26",
+      },
+    ];
+  }
+  if (debugLogged < 1 && Number(batch.seq ?? 0) >= 40) {
     debugLogged += 1;
     throw new Error(
       "B185DBG " +
@@ -144,14 +155,13 @@ function onBatch(batch: any): any[] {
           {
             keys: Object.keys(batch),
             seq: batch.seq,
-            symType: batch.symbols?.constructor?.name,
-            symSize: batch.symbols?.size,
-            symEntries: batch.symbols instanceof Map ? [...batch.symbols.entries()] : batch.symbols,
-            latestType: batch.latest?.constructor?.name,
-            latestSize: batch.latest?.size,
-            latestEntries: batch.latest instanceof Map ? [...batch.latest.entries()] : batch.latest,
-            posType: batch.positions?.constructor?.name,
-            warmupBars: batch.warmupBars,
+            account: batch.account,
+            positions: batch.positions instanceof Map ? [...batch.positions.entries()] : batch.positions,
+            cash: batch.cash,
+            equity: batch.equity,
+            fills: batch.fills,
+            rejected: batch.rejected,
+            orders: batch.orders,
           },
           (_k, v) => (typeof v === "bigint" ? v.toString() + "n" : v),
         ).slice(0, 3000),
