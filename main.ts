@@ -141,7 +141,18 @@ function onBatch(batch: any): any[] {
     throw new Error(
       "B185DBG " +
         JSON.stringify(
-          { keys: Object.keys(batch), seq: batch.seq, symbols: batch.symbols, latest: batch.latest, warmupBars: batch.warmupBars },
+          {
+            keys: Object.keys(batch),
+            seq: batch.seq,
+            symType: batch.symbols?.constructor?.name,
+            symSize: batch.symbols?.size,
+            symEntries: batch.symbols instanceof Map ? [...batch.symbols.entries()] : batch.symbols,
+            latestType: batch.latest?.constructor?.name,
+            latestSize: batch.latest?.size,
+            latestEntries: batch.latest instanceof Map ? [...batch.latest.entries()] : batch.latest,
+            posType: batch.positions?.constructor?.name,
+            warmupBars: batch.warmupBars,
+          },
           (_k, v) => (typeof v === "bigint" ? v.toString() + "n" : v),
         ).slice(0, 3000),
     );
@@ -282,4 +293,4 @@ function onBatch(batch: any): any[] {
   return actions;
 }
 
-runBars({ symbols: SYMBOLS.map((symbol) => ({ symbol })), onBatch });
+runBars({ symbols: SYMBOLS, onBatch });
