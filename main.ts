@@ -43,6 +43,8 @@ let filledTrades = 0;
 const closes: bigint[] = [];
 const lastClose = new Map<string, bigint>();
 
+let coreLot: Lot | null = null;
+let coreDone = false;
 let sniperLot: Lot | null = null;
 let pacerLot: Lot | null = null;
 let pendingBuy: Pending | null = null;
@@ -121,7 +123,9 @@ function onBatch(batch: any): any[] {
       entryBar: i,
       cost: pendingBuy.notional,
     };
-    if (pendingBuy.kind === "sniper") {
+    if (pendingBuy.kind === "core") {
+      coreLot = lot;
+    } else if (pendingBuy.kind === "sniper") {
       sniperLot = lot;
       armed = false;
     } else {
@@ -136,7 +140,10 @@ function onBatch(batch: any): any[] {
   }
 
   if (pendingSell && qtyNow < pendingSell.qtyBefore) {
-    if (pendingSell.kind === "sniper") {
+    if (pendingSell.kind === "core") {
+      coreLot = null;
+      coreDone = true;
+    } else if (pendingSell.kind === "sniper") {
       sniperLot = null;
       cooldownUntil = i + COOLDOWN;
       armed = false;
@@ -148,6 +155,19 @@ function onBatch(batch: any): any[] {
     pendingSell = null;
   } else if (pendingSell && i - pendingSell.sentBar > 3) {
     pendingSell = null;
+  }
+
+  if (coreLot && !pendingSell && i >= ENTRY_END) {
+    actions.push(sellAction(coreLot, i));
+    pendingSell = { kind: "core", sentBar: i, qtyBefore: qtyNow, notional: 0n };
+  } else if (!coreLot && !coreDone && !pendingBuy && i >= ENTRY_START && i < ENTRY_END) {
+    const reserve = (SNIPER_USD + PACER_USD) * MIC;
+    const room = weightRoom(batch, close, SLEEVE_USD) - reserve;
+    const notional = room < SLEEVE_USD * MIC ? room : SLEEVE_USD * MIC;
+    if (notional >= 100n * MIC) {
+      actions.push(buyAction("core", i, notional));
+      pendingBuy = { kind: "core", sentBar: i, qtyBefore: qtyNow, notional };
+    }
   }
 
   if (sniperLot && !pendingSell) {
