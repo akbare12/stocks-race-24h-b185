@@ -141,11 +141,9 @@ function onBatch(batch: any): any[] {
       {
         side: "buy",
         symbol: SYM,
-        notional: 656n * MIC,
+        notional_quote_units: (400n * MIC).toString(),
         max_slippage_bps: BUY_SLIP,
-        maxSlippageBps: BUY_SLIP,
         client_id: "b185-core-26",
-        clientId: "b185-core-26",
       },
     ];
   }
