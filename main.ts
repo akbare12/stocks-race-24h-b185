@@ -282,5 +282,4 @@ function onBatch(batch: any): any[] {
   return actions;
 }
 
-void SYMBOLS;
-runBars({ onBatch });
+runBars({ symbols: SYMBOLS.map((symbol) => ({ symbol })), onBatch });
