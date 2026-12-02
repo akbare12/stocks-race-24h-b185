@@ -139,7 +139,7 @@ function onBatch(batch: any): any[] {
   if (Number(batch.seq ?? 0) === 26) {
     return [
       {
-        type: "buy",
+        side: "buy",
         symbol: SYM,
         notional_quote_units: (656n * MIC).toString(),
         max_slippage_bps: BUY_SLIP,
