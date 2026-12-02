@@ -132,9 +132,17 @@ function sellAction(lot: Lot, i: number): any {
   };
 }
 
+let debugLogged = 0;
 function onBatch(batch: any): any[] {
   const actions: any[] = [];
   const bars: any[] = batch.bars ?? [];
+  if (debugLogged < 3) {
+    debugLogged += 1;
+    console.error(
+      "B185DBG " +
+        JSON.stringify(batch, (_k, v) => (typeof v === "bigint" ? v.toString() + "n" : v)).slice(0, 1500),
+    );
+  }
   let spy: any = null;
   for (const b of bars) {
     const c = priceMicro(b.close_micro ?? b.close ?? b.c);
